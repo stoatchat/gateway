@@ -13,8 +13,8 @@ config :stoat_gateway,
   revolt: %{
     "api" => %{
       "users" => %{
-        "early_adopter_cutoff" => 1784761200
-      }  
+        "early_adopter_cutoff" => 1_784_761_200
+      }
     }
   }
 
@@ -25,3 +25,13 @@ config :libcluster,
       config: [hosts: [:"sgw-1@127.0.0.1", :"sgw-2@127.0.0.1"]]
     ]
   ]
+
+config :opentelemetry,
+  resource: %{service: %{name: "stoat_gateway"}},
+  span_processor: :batch,
+  traces_exporter: :otlp,
+  sampler: {:trace_id_ratio_based, 1}
+
+config :opentelemetry_exporter,
+  otlp_protocol: :http_protobuf,
+  otlp_endpoint: "http://localhost:10428/insert/opentelemetry"
