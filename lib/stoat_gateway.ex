@@ -7,7 +7,6 @@ defmodule StoatGateway do
     :ets.new(:presences, [:named_table, :set, :public])
 
     children = [
-      StoatGateway.Telemetry.Supervisor,
       {Task.Supervisor, name: Stoat.Tasks.Supervisor},
       {Mongo,
        [
@@ -26,6 +25,7 @@ defmodule StoatGateway do
       {DynamicSupervisor, name: Stoat.Sessions.Supervisor, strategy: :one_for_one},
       {PartitionSupervisor, child_spec: DynamicSupervisor, name: Stoat.Servers.Supervisor},
       {DynamicSupervisor, name: Stoat.Presence.Supervisor, strategy: :one_for_one},
+      StoatGateway.Telemetry.Supervisor,
       {Bandit,
        plug: StoatGateway.Web.Router,
        scheme: :http,
