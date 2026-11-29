@@ -7,6 +7,15 @@ defmodule StoatGateway do
 
     children = [
       StoatGateway.Telemetry.Supervisor,
+      {Mongo,
+       [
+         name: :mongo_db,
+         url: Application.get_env(:stoat_gateway, :mongodb),
+         database: "revolt",
+         pool_size: 2
+       ] ++ mongo_ssl_opts()},
+      {Redix, {Application.get_env(:stoat_gateway, :redis), [name: :redix]}},
+      StoatGateway.Events.Consumer,
       %{id: :presence_group, start: {:pg, :start_link, [:presence]}},
       %{id: :gdm_group, start: {:pg, :start_link, [:gdm_channels]}},
       {Registry, keys: :unique, name: Stoat.Servers},
@@ -19,18 +28,9 @@ defmodule StoatGateway do
        plug: StoatGateway.Web.Router,
        scheme: :http,
        port: Application.get_env(:stoat_gateway, :ws_port)},
-      {Mongo,
-       [
-         name: :mongo_db,
-         url: Application.get_env(:stoat_gateway, :mongodb),
-         database: "revolt",
-         pool_size: 2
-       ] ++ mongo_ssl_opts()},
-      {Redix, {Application.get_env(:stoat_gateway, :redis), [name: :redix]}},
-      StoatGateway.Events.Consumer,
       StoatGateway.Remote.Coordinator,
       {Cluster.Supervisor,
-        [Application.get_env(:libcluster, :topologies), [name: StoatGateway.ClusterSupervisor]]}
+       [Application.get_env(:libcluster, :topologies), [name: StoatGateway.ClusterSupervisor]]}
     ]
 
     opts = [strategy: :one_for_one, name: StoatGateway.Supervisor]
