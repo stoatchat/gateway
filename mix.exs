@@ -27,13 +27,14 @@ defmodule StoatGateway.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
-      {:bandit, "~> 1.12"},
-      {:websock_adapter, "~> 0.5.9"},
+      {:bandit, "~> 1.15"},
+      {:websock_adapter, "~> 0.7.2"},
       {:broadway_rabbitmq, "~> 0.8.2"},
+      {:nimble_options, "~> 1.1.0", override: true},
       {:jason, "~> 1.4"},
       {:msgpack, "~> 0.8.1"},
       {:mongodb_driver, "~> 1.6"},
-      {:redix, "~>1.5"},
+      {:redix, "~>1.10"},
       {:toml, "~> 0.7"},
       {:telemetry, "~> 1.4"},
       {:telemetry_metrics, "~> 1.1"},
@@ -42,7 +43,8 @@ defmodule StoatGateway.MixProject do
       {:needle_ulid, git: "https://github.com/bonfire-networks/needle_ulid", ref: "c48e90b"},
       {:opentelemetry, "~> 1.7"},
       {:opentelemetry_api, "~> 1.5"},
-      {:opentelemetry_exporter, "~> 1.11"}
+      {:opentelemetry_exporter, "~> 1.11"},
+      {:observer_cli, "2.0.0"}
     ]
   end
 end
