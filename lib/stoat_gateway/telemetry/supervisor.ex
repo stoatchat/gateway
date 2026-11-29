@@ -16,11 +16,18 @@ defmodule StoatGateway.Telemetry.Supervisor do
          last_value("vm.memory.total", unit: :byte),
          counter("gateway.session.init.count",
            event_name: [:gateway, :session, :init],
-           tags: [:type]
+           tags: [:type],
+           unit: :byte
          ),
          counter("gateway.consumer.process.count",
            event_name: [:gateway, :consumer, :process],
            tags: [:event, :type]
+         ),
+         last_value("gateway.server.count",
+           event_name: [:gateway, :server, :count]
+         ),
+         last_value("gateway.session.count",
+           event_name: [:gateway, :session, :count]
          ),
          counter("bandit.websocket.start.count",
            event_name: [:bandit, :websocket, :start]
@@ -67,7 +74,18 @@ defmodule StoatGateway.Telemetry.Supervisor do
            unit: :byte
          )
        ],
-       global_tags: %{node: node()}}
+       global_tags: %{node: node()}},
+      {:telemetry_poller,
+       [
+         measurements: [
+           {StoatGateway.Telemetry.Measurements, :registry_count,
+            [[:gateway, :server, :count], Stoat.Servers]},
+           {StoatGateway.Telemetry.Measurements, :registry_count,
+            [[:gateway, :session, :count], Stoat.Sessions]}
+         ],
+         period: 5_000,
+         event_prefix: [:gateway, :server, :count]
+       ]}
     ]
 
     Supervisor.init(children, strategy: :one_for_one)
