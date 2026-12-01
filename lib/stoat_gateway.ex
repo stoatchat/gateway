@@ -7,6 +7,8 @@ defmodule StoatGateway do
     :ets.new(:presences, [:named_table, :set, :public])
 
     children = [
+      {Cluster.Supervisor,
+       [Application.get_env(:libcluster, :topologies), [name: StoatGateway.ClusterSupervisor]]},
       {Task.Supervisor, name: Stoat.Tasks.Supervisor},
       {Mongo,
        [
