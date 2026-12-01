@@ -112,7 +112,6 @@ defmodule StoatGateway.Web.SocketHandler do
   def init({query_params, span_ctx}) do
     format =
       case HeaderMap.get_singular(query_params, "format") do
-        "etf" -> :etf
         "msgpack" -> :msgpack
         _ -> :json
       end
@@ -287,12 +286,10 @@ defmodule StoatGateway.Web.SocketHandler do
     encode_frame(%{type: "Error", data: %{type: error_type, detail: detail}}, format)
   end
 
-  @spec encode_frame(map(), :json | :etf | :msgpack) :: {:text | :binary, binary()}
+  @spec encode_frame(map(), :json | :msgpack) :: {:text | :binary, binary()}
   defp encode_frame(frame, :json), do: {:text, Jason.encode!(frame)}
-  defp encode_frame(frame, :etf), do: {:binary, :erlang.term_to_binary(frame)}
   defp encode_frame(frame, :msgpack), do: {:binary, :msgpack.pack(frame)}
 
   defp decode_frame(frame, :json), do: Jason.decode(frame)
-  defp decode_frame(frame, :etf), do: :erlang.binary_to_term(frame)
   defp decode_frame(frame, :msgpack), do: :msgpack.unpack(frame)
 end
