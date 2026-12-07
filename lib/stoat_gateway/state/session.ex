@@ -587,6 +587,9 @@ defmodule StoatGateway.Session do
             id: id,
             participants: participants
           }
+
+        {:error, _} ->
+          nil
       end
     end)
     |> Enum.reject(fn state -> state == nil end)
