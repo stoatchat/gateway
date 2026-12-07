@@ -7,6 +7,8 @@ defmodule StoatGateway do
     :ets.new(:presences, [:named_table, :set, :public])
 
     children = [
+      {Cluster.Supervisor,
+       [Application.get_env(:libcluster, :topologies), [name: StoatGateway.ClusterSupervisor]]},
       {Task.Supervisor, name: Stoat.Tasks.Supervisor},
       {Mongo,
        [
@@ -19,7 +21,8 @@ defmodule StoatGateway do
       StoatGateway.Events.Consumer,
       %{id: :presence_group, start: {:pg, :start_link, [:presence]}},
       %{id: :gdm_group, start: {:pg, :start_link, [:gdm_channels]}},
-      {Registry, keys: :unique, name: Stoat.Servers},
+      {Group, name: Stoat.Servers},
+      {Group, name: Stoat.Presence},
       {Registry, keys: :duplicate, name: Stoat.Sessions},
       {Registry, keys: :unique, name: Stoat.Presence},
       {DynamicSupervisor, name: Stoat.Sessions.Supervisor, strategy: :one_for_one},

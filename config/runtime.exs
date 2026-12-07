@@ -27,6 +27,18 @@ if config_env() == :prod do
         System.get_env("REDIS_URI", "redis://localhost:6379"),
     revolt: revolt
 
+  config :libcluster,
+    topologies: [
+      k8s: [
+        strategy: Cluster.Strategy.Kubernetes.DNS,
+        config: [
+          service: System.get_env("CLUSTER_SERVICE", "stoat-gateway-headless"),
+          application_name: System.get_env("CLUSTER_APP_NAME", "stoat_gateway"),
+          polling_interval: 5_000
+        ]
+      ]
+    ]
+
   config :opentelemetry,
     resource: %{service: %{name: "stoat_gateway"}},
     span_processor: :batch,

@@ -18,6 +18,14 @@ config :stoat_gateway,
     }
   }
 
+config :libcluster,
+  topologies: [
+    dev: [
+      strategy: Cluster.Strategy.Epmd,
+      config: [hosts: [:"sgw-1@127.0.0.1", :"sgw-2@127.0.0.1"]]
+    ]
+  ]
+
 config :opentelemetry,
   resource: %{service: %{name: "stoat_gateway"}},
   span_processor: :batch,
