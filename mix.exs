@@ -45,7 +45,8 @@ defmodule StoatGateway.MixProject do
       {:opentelemetry_api, "~> 1.5"},
       {:opentelemetry_exporter, "~> 1.11"},
       {:observer_cli, "2.0.0"},
-      {:libcluster, "~> 3.6"}
+      {:libcluster, "~> 3.6"},
+      {:group, "~> 0.3.2"}
     ]
   end
 end
