@@ -7,14 +7,13 @@ defmodule StoatGateway do
     :ets.new(:presences, [:named_table, :set, :public])
 
     children = [
-      StoatGateway.Telemetry.Supervisor,
       {Task.Supervisor, name: Stoat.Tasks.Supervisor},
       {Mongo,
        [
          name: :mongo_db,
          url: Application.get_env(:stoat_gateway, :mongodb),
          database: "revolt",
-         pool_size: 2
+         pool_size: 16
        ] ++ mongo_ssl_opts()},
       {Redix, {Application.get_env(:stoat_gateway, :redis), [name: :redix]}},
       StoatGateway.Events.Consumer,
@@ -24,8 +23,9 @@ defmodule StoatGateway do
       {Registry, keys: :duplicate, name: Stoat.Sessions},
       {Registry, keys: :unique, name: Stoat.Presence},
       {DynamicSupervisor, name: Stoat.Sessions.Supervisor, strategy: :one_for_one},
-      {DynamicSupervisor, name: Stoat.Servers.Supervisor, strategy: :one_for_one},
+      {PartitionSupervisor, child_spec: DynamicSupervisor, name: Stoat.Servers.Supervisor},
       {DynamicSupervisor, name: Stoat.Presence.Supervisor, strategy: :one_for_one},
+      StoatGateway.Telemetry.Supervisor,
       {Bandit,
        plug: StoatGateway.Web.Router,
        scheme: :http,
