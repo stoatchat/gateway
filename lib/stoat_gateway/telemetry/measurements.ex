@@ -6,4 +6,12 @@ defmodule StoatGateway.Telemetry.Measurements do
       %{}
     )
   end
+
+  def group_count(event_name, target_group) do
+    :telemetry.execute(
+      event_name,
+      %{count: Group.local_registry_count(target_group)},
+      %{}
+    )
+  end
 end

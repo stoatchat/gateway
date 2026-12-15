@@ -9,6 +9,7 @@ defmodule StoatGateway.Presence do
   use GenServer, restart: :transient
   require Logger
   @maximum_previous_presences 25
+  @group_name Stoat.Presence
 
   defstruct user_id: nil,
             dm_channels: %{},
@@ -18,8 +19,8 @@ defmodule StoatGateway.Presence do
             last_event_id: 0,
             previous_presences: []
 
-  def start_link(%{user_id: user_id} = state) do
-    GenServer.start_link(__MODULE__, state, name: {:via, Registry, {Stoat.Presence, user_id}})
+  def start_link(state) do
+    GenServer.start_link(__MODULE__, state)
   end
 
   def supervised_start(id, dm_channels, relationships, self_status) do
@@ -36,8 +37,8 @@ defmodule StoatGateway.Presence do
 
   @spec lookup(binary()) :: {:ok, pid()} | {:error, atom()}
   def lookup(id) do
-    case Registry.lookup(Stoat.Presence, id) do
-      [{presence_pid, nil}] ->
+    case Group.lookup(@group_name, id) do
+      {presence_pid, _} ->
         {:ok, presence_pid}
 
       _ ->
@@ -46,6 +47,7 @@ defmodule StoatGateway.Presence do
   end
 
   def init(%__MODULE__{user_id: user_id} = state) do
+    Group.register(@group_name, user_id, %{})
     Logger.metadata(user_id: user_id)
     Logger.info("presence init")
     {:ok, state, {:continue, :ensure_init}}

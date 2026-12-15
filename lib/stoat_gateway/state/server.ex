@@ -8,17 +8,17 @@ defmodule StoatGateway.Server do
             channels: %{},
             linked_sessions: []
 
+  @group_name Stoat.Servers
+
   def start_link(%{id: id, span_ctx: span_ctx}) do
-    GenServer.start_link(__MODULE__, {%__MODULE__{id: id}, span_ctx},
-      name: {:via, Registry, {Stoat.Servers, id}}
-    )
+    GenServer.start_link(__MODULE__, {%__MODULE__{id: id}, span_ctx})
   end
 
   @spec lookup_or_start(binary()) :: {:ok, pid()} | {:error, atom()}
   def lookup_or_start(id) do
     Tracer.with_span "server.lookup_or_start", %{attributes: %{"server.id" => id}} do
-      case Registry.lookup(Stoat.Servers, id) do
-        [{server_pid, nil}] ->
+      case Group.lookup(@group_name, id) do
+        {server_pid, _} ->
           Tracer.set_attribute("server.already_started", true)
           {:ok, server_pid}
 
@@ -45,6 +45,7 @@ defmodule StoatGateway.Server do
   end
 
   def init({%__MODULE__{} = state, span_ctx}) do
+    Group.register(@group_name, state.id, %{})
     Logger.metadata(server_id: state.id)
     Tracer.set_current_span(span_ctx)
 

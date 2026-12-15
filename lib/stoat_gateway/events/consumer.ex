@@ -224,8 +224,6 @@ defmodule StoatGateway.Events.Consumer do
 
   # Handle any Presence-less UserUpdate events e.g., Bonfire connected sessions
   defp handle_presence_event(:UserUpdate, {user_id, data}) do
-    Logger.debug("headless presence dispatch")
-
     case StoatGateway.Presence.lookup(user_id) do
       {:ok, pid} ->
         send(pid, {:presence_event_dispatch, {:UserUpdate, data}})

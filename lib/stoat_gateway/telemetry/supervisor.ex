@@ -78,7 +78,7 @@ defmodule StoatGateway.Telemetry.Supervisor do
       {:telemetry_poller,
        [
          measurements: [
-           {StoatGateway.Telemetry.Measurements, :registry_count,
+           {StoatGateway.Telemetry.Measurements, :group_count,
             [[:gateway, :server, :count], Stoat.Servers]},
            {StoatGateway.Telemetry.Measurements, :registry_count,
             [[:gateway, :session, :count], Stoat.Sessions]}
