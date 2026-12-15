@@ -35,6 +35,10 @@ defmodule StoatGateway.Server do
             {:error, {:already_started, pid}} ->
               {:ok, pid}
 
+            {:error, {:group_registry_conflict, _, _}} ->
+              {pid, _} = Group.lookup(@group_name, id)
+              {:ok, pid}
+
             {:error, reason} ->
               Logger.error("server sup start_child failed with reason #{inspect(reason)}")
               Tracer.set_status(OpenTelemetry.status(:error, inspect(reason)))
