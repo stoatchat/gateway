@@ -246,7 +246,14 @@ defmodule StoatGateway.Events.Consumer do
   end
 
   defp server_fanout(server_id, {event, data}) do
-    {:ok, server} = StoatGateway.Server.lookup_or_start(server_id)
-    StoatGateway.Server.dispatch(server, event, data)
+    case StoatGateway.Server.lookup(server_id) do
+      {pid, _} ->
+        if node(pid) == node() do
+          StoatGateway.Server.dispatch(pid, event, data)
+        end
+
+      _ ->
+        nil
+    end
   end
 end

@@ -14,6 +14,10 @@ defmodule StoatGateway.Server do
     GenServer.start_link(__MODULE__, {%__MODULE__{id: id}, span_ctx})
   end
 
+  def lookup(id) do
+    Group.lookup(@group_name, id)
+  end
+
   @spec lookup_or_start(binary()) :: {:ok, pid()} | {:error, atom()}
   def lookup_or_start(id) do
     Tracer.with_span "server.lookup_or_start", %{attributes: %{"server.id" => id}} do
